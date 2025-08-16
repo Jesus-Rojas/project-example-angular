@@ -1,59 +1,72 @@
-# ProjectExampleAngular
+# Configuración de Archivos de Entorno en Angular
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.15.
+Este proyecto utiliza archivos de entorno para manejar configuraciones específicas según el entorno (desarrollo, producción, etc.). A continuación, se detalla cómo configurar y utilizar estos archivos.
 
-## Development server
+## Archivos de Entorno
 
-To start a local development server, run:
+1. **Archivo Base (`environment.ts`)**
+   - Este archivo se encuentra en `src/environments/environment.ts`.
+   - Contiene las configuraciones para producción y debe subirse al repositorio.
+   - **Importante:** Los valores sensibles deben estar definidos con la convención `&&` para evitar exponer credenciales en el repositorio.
 
-```bash
-ng serve
-```
+   Ejemplo:
+   ```typescript
+   import { Environment } from "../app/interfaces/environment.interface";
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+   export const environment: Environment = {
+     production: true,
+     apiUrl: '&api_url&'
+   };
+   ```
 
-## Code scaffolding
+2. **Archivo de Desarrollo (`environment.development.ts`)**
+   - Este archivo debe crearse en `src/environments/environment.development.ts` basado en el archivo `environment.ts`.
+   - Contendrá las configuraciones específicas para el entorno local.
+   - **No debe subirse al repositorio.** Asegúrate de agregarlo al archivo `.gitignore`.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+   Ejemplo:
+   ```typescript
+   import { Environment } from "../app/interfaces/environment.interface";
 
-```bash
-ng generate component component-name
-```
+   export const environment: Environment = {
+     production: false,
+     apiUrl: "http://localhost:3000/api"
+   };
+   ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Uso en Local
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+Para ejecutar el proyecto en local, asegúrate de que el archivo `environment.development.ts` esté configurado correctamente con los valores necesarios para tu entorno local. Luego, ejecuta el comando:
 
 ```bash
-ng test
+npm start
 ```
 
-## Running end-to-end tests
+Este comando utilizará las configuraciones definidas en el archivo `environment.development.ts`.
 
-For end-to-end (e2e) testing, run:
+## Configuración para Producción
 
-```bash
-ng e2e
+En el entorno de producción, se utilizará un pipeline de CI/CD para reemplazar los valores definidos con la convención `&&` en el archivo `environment.ts`. Esto asegura que las credenciales y configuraciones sensibles se inyecten dinámicamente durante el despliegue.
+
+Por ejemplo:
+- El valor `&api_url&` será reemplazado por la URL de la API correspondiente al entorno de producción.
+
+## Interfaz de Configuración
+
+Todos los archivos de entorno deben implementar la interfaz definida en `src/app/interfaces/environment.interface.ts`. Si se agregan nuevas variables de entorno, estas deben ser declaradas en esta interfaz.
+
+Ejemplo de la interfaz:
+```typescript
+export interface Environment {
+  production: boolean;
+  apiUrl: string;
+}
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+## Resumen
 
-## Additional Resources
+- **Archivo `environment.ts`:** Subido al repositorio con valores `&&` para seguridad.
+- **Archivo `environment.development.ts`:** Configurado para desarrollo local y excluido del repositorio.
+- **Interfaz `Environment`:** Define las variables de entorno y debe actualizarse con cualquier nueva variable.
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Con esta configuración, se asegura un manejo seguro y eficiente de las variables de entorno en el proyecto.
